@@ -100,7 +100,7 @@ const MainLayout: React.FC = () => {
     navigate('/login');
   };
 
-  const userMenu = {
+  const userMenu: any = {
     items: [
       {
         key: 'user-info',
@@ -112,7 +112,7 @@ const MainLayout: React.FC = () => {
         ),
         disabled: true,
       },
-      { type: 'divider' },
+      { type: 'divider' as const },
       {
         key: 'logout',
         icon: <LogoutOutlined />,

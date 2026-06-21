@@ -1,5 +1,6 @@
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
 }
 
 datasource db {
@@ -46,10 +47,13 @@ model User {
   updatedAt     DateTime         @updatedAt
 
   plansAsInheritor ApprenticeshipPlan[] @relation("InheritorPlans")
+  reviewedPlans    ApprenticeshipPlan[] @relation("PlanReviewer")
   apprenticeshipsAsInheritor Apprenticeship[] @relation("InheritorApprenticeships")
   apprenticeshipsAsApprentice Apprenticeship[] @relation("ApprenticeRelations")
   trainingRecordsSubmitted TrainingRecord[] @relation("SubmittedRecords")
   verifiedRecords TrainingRecord[] @relation("VerifiedRecords")
+  archivedYears    YearlyArchive[] @relation("ArchiveArchivist")
+  reviewedYearlyReviews YearlyReview[] @relation("YearlyReviewReviewer")
 }
 
 model ApprenticeshipPlan {
@@ -65,12 +69,12 @@ model ApprenticeshipPlan {
   reviewedAt    DateTime?
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
+  yearlyReviewId Int?
 
   inheritor     User             @relation("InheritorPlans", fields: [inheritorId], references: [id])
-  reviewer      User?            @relation(fields: [reviewedBy], references: [id])
+  reviewer      User?            @relation("PlanReviewer", fields: [reviewedBy], references: [id])
   apprenticeship Apprenticeship?
-  yearlyReview  YearlyReview?    @relation(fields: [yearlyReviewId], references: [id])
-  yearlyReviewId Int?
+  yearlyReviews YearlyReview[]
 }
 
 model Apprenticeship {
@@ -85,13 +89,13 @@ model Apprenticeship {
   status        ArchiveStatus    @default(OPEN)
   createdAt     DateTime         @default(now())
   updatedAt     DateTime         @updatedAt
+  yearlyReviewId Int?
 
   plan          ApprenticeshipPlan @relation(fields: [planId], references: [id])
   inheritor     User             @relation("InheritorApprenticeships", fields: [inheritorId], references: [id])
   apprentice    User?            @relation("ApprenticeRelations", fields: [apprenticeId], references: [id])
   trainingRecords TrainingRecord[]
-  yearlyReview  YearlyReview?    @relation(fields: [yearlyReviewId], references: [id])
-  yearlyReviewId Int?
+  yearlyReviews YearlyReview[]
 
   @@unique([inheritorId, apprenticeName, year])
 }
@@ -123,7 +127,7 @@ model YearlyArchive {
   createdAt  DateTime      @default(now())
   updatedAt  DateTime      @updatedAt
 
-  archivist  User?         @relation(fields: [archivedBy], references: [id])
+  archivist  User?         @relation("ArchiveArchivist", fields: [archivedBy], references: [id])
   reviews    YearlyReview[]
 }
 
@@ -148,5 +152,5 @@ model YearlyReview {
   archive            YearlyArchive @relation(fields: [archiveId], references: [id])
   apprenticeship     Apprenticeship @relation(fields: [apprenticeshipId], references: [id])
   plan               ApprenticeshipPlan @relation(fields: [planId], references: [id])
-  reviewer           User? @relation(fields: [reviewedBy], references: [id])
+  reviewer           User? @relation("YearlyReviewReviewer", fields: [reviewedBy], references: [id])
 }

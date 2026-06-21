@@ -29,6 +29,8 @@ router.get('/', authenticate, async (req: Request, res: Response): Promise<void>
 
     if (user.role === Role.INHERITOR) {
       where.inheritorId = user.userId;
+    } else if (user.role === Role.APPRENTICE) {
+      where.apprenticeName = user.name;
     }
 
     if (status && typeof status === 'string') {

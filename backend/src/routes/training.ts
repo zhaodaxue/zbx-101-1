@@ -58,9 +58,7 @@ router.get('/', authenticate, async (req: Request, res: Response): Promise<void>
         select: { id: true },
       });
       const apprenticeshipIds = apprenticeships.map((a) => a.id);
-      if (apprenticeshipIds.length > 0) {
-        where.apprenticeshipId = { in: apprenticeshipIds };
-      }
+      where.apprenticeshipId = { in: apprenticeshipIds.length > 0 ? apprenticeshipIds : [-1] };
     }
 
     const records = await prisma.trainingRecord.findMany({

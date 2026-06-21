@@ -1,7 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../db';
-import { comparePassword, generateToken, AuthPayload } from '../utils/auth';
+import { comparePassword, generateToken, AuthPayload, authenticate } from '../utils/auth';
 
 const router = Router();
 
@@ -58,12 +58,27 @@ router.post('/login', async (req: Request, res: Response): Promise<void> => {
   }
 });
 
-router.get('/me', (req: Request, res: Response): void => {
-  const user = (req as any).user as AuthPayload;
-  if (user) {
-    res.json(user);
-  } else {
-    res.status(401).json({ error: '未登录' });
+router.get('/me', authenticate, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const user = (req as any).user as AuthPayload;
+    const fullUser = await prisma.user.findUnique({
+      where: { id: user.userId },
+      select: {
+        id: true,
+        username: true,
+        name: true,
+        role: true,
+        skillCategory: true,
+      },
+    });
+    if (!fullUser) {
+      res.status(401).json({ error: '用户不存在' });
+      return;
+    }
+    res.json(fullUser);
+  } catch (error) {
+    console.error('获取用户信息失败:', error);
+    res.status(500).json({ error: '获取用户信息失败' });
   }
 });
 

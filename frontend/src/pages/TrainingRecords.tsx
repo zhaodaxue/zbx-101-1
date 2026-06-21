@@ -93,7 +93,7 @@ const TrainingRecords: React.FC = () => {
 
   const getAvailableApprenticeships = () => {
     if (user?.role === Role.INHERITOR) {
-      return apprenticeships.filter(a => a.inheritorId === user.userId);
+      return apprenticeships.filter(a => a.inheritorId === user.id);
     }
     if (user?.role === Role.APPRENTICE) {
       return apprenticeships.filter(a => a.apprenticeName === user.name);

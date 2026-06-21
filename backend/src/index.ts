@@ -7,7 +7,6 @@ import { apprenticeshipsRouter } from './routes/apprenticeships';
 import { trainingRouter } from './routes/training';
 import { archiveRouter } from './routes/archive';
 import { configRouter } from './routes/config';
-import { authenticate } from './utils/auth';
 
 const PORT = process.env.PORT || 3000;
 const app = express();
@@ -20,7 +19,6 @@ app.get('/api/health', (_req: Request, res: Response) => {
 });
 
 app.use('/api/auth', authRouter);
-app.use('/api/auth/me', authenticate, authRouter);
 app.use('/api/plans', plansRouter);
 app.use('/api/apprenticeships', apprenticeshipsRouter);
 app.use('/api/training', trainingRouter);
