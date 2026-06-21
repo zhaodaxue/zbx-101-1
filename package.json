@@ -1,0 +1,13 @@
+{
+  "name": "intangible-cultural-heritage-system",
+  "version": "1.0.0",
+  "description": "非遗传承人带徒学时备案系统",
+  "scripts": {
+    "dev": "docker-compose up",
+    "build": "cd backend && npm run build && cd ../frontend && npm run build",
+    "start": "docker-compose up -d"
+  },
+  "keywords": ["intangible-heritage", "education", "tracking"],
+  "author": "",
+  "license": "MIT"
+}

@@ -1,0 +1,152 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  INHERITOR
+  APPRENTICE
+  LIBRARIAN
+}
+
+enum SkillCategory {
+  PAPER_CUTTING
+  POTTERY
+  Quyi
+}
+
+enum PlanStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum RecordStatus {
+  SUBMITTED
+  VERIFIED
+}
+
+enum ArchiveStatus {
+  OPEN
+  ARCHIVED
+}
+
+model User {
+  id            Int              @id @default(autoincrement())
+  username      String           @unique
+  name          String
+  passwordHash  String
+  role          Role
+  skillCategory SkillCategory?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  plansAsInheritor ApprenticeshipPlan[] @relation("InheritorPlans")
+  apprenticeshipsAsInheritor Apprenticeship[] @relation("InheritorApprenticeships")
+  apprenticeshipsAsApprentice Apprenticeship[] @relation("ApprenticeRelations")
+  trainingRecordsSubmitted TrainingRecord[] @relation("SubmittedRecords")
+  verifiedRecords TrainingRecord[] @relation("VerifiedRecords")
+}
+
+model ApprenticeshipPlan {
+  id            Int              @id @default(autoincrement())
+  inheritorId   Int
+  apprenticeName String
+  skillCategory SkillCategory
+  plannedHours  Int
+  status        PlanStatus       @default(PENDING)
+  year          Int
+  reviewComment String?
+  reviewedBy    Int?
+  reviewedAt    DateTime?
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  inheritor     User             @relation("InheritorPlans", fields: [inheritorId], references: [id])
+  reviewer      User?            @relation(fields: [reviewedBy], references: [id])
+  apprenticeship Apprenticeship?
+  yearlyReview  YearlyReview?    @relation(fields: [yearlyReviewId], references: [id])
+  yearlyReviewId Int?
+}
+
+model Apprenticeship {
+  id            Int              @id @default(autoincrement())
+  planId        Int              @unique
+  inheritorId   Int
+  apprenticeId  Int?
+  apprenticeName String
+  skillCategory SkillCategory
+  plannedHours  Int
+  year          Int
+  status        ArchiveStatus    @default(OPEN)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  plan          ApprenticeshipPlan @relation(fields: [planId], references: [id])
+  inheritor     User             @relation("InheritorApprenticeships", fields: [inheritorId], references: [id])
+  apprentice    User?            @relation("ApprenticeRelations", fields: [apprenticeId], references: [id])
+  trainingRecords TrainingRecord[]
+  yearlyReview  YearlyReview?    @relation(fields: [yearlyReviewId], references: [id])
+  yearlyReviewId Int?
+
+  @@unique([inheritorId, apprenticeName, year])
+}
+
+model TrainingRecord {
+  id              Int              @id @default(autoincrement())
+  apprenticeshipId Int
+  date            DateTime
+  durationMinutes Int
+  witnessName     String
+  submittedBy     Int
+  status          RecordStatus     @default(SUBMITTED)
+  verifiedBy      Int?
+  verifiedAt      DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  apprenticeship  Apprenticeship   @relation(fields: [apprenticeshipId], references: [id])
+  submitter       User             @relation("SubmittedRecords", fields: [submittedBy], references: [id])
+  verifier        User?            @relation("VerifiedRecords", fields: [verifiedBy], references: [id])
+}
+
+model YearlyArchive {
+  id         Int           @id @default(autoincrement())
+  year       Int           @unique
+  status     ArchiveStatus @default(OPEN)
+  archivedBy Int?
+  archivedAt DateTime?
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  archivist  User?         @relation(fields: [archivedBy], references: [id])
+  reviews    YearlyReview[]
+}
+
+model YearlyReview {
+  id                 Int      @id @default(autoincrement())
+  year               Int
+  archiveId          Int
+  apprenticeshipId   Int
+  planId             Int
+  inheritorName      String
+  apprenticeName     String
+  skillCategory      SkillCategory
+  plannedHours       Int
+  actualHours        Int
+  requiredHours      Int
+  isQualified        Boolean
+  reviewedBy         Int?
+  reviewedAt         DateTime?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  archive            YearlyArchive @relation(fields: [archiveId], references: [id])
+  apprenticeship     Apprenticeship @relation(fields: [apprenticeshipId], references: [id])
+  plan               ApprenticeshipPlan @relation(fields: [planId], references: [id])
+  reviewer           User? @relation(fields: [reviewedBy], references: [id])
+}
